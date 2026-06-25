@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Analyze a Message{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <h1>💬 AI Sentiment Analyzer</h1>
+    <p class="subtitle">Paste a message below to see how it reads emotionally.</p>
+
+    {% if stats.total > 0 %}
+    <div class="mini-stats">
+        <span><strong>{{ stats.total }}</strong> analyzed</span>
+        <span class="dot">•</span>
+        <span class="text-green"><strong>{{ stats.positive_pct }}%</strong> positive</span>
+        <span class="dot">•</span>
+        <span class="text-red"><strong>{{ stats.negative_pct }}%</strong> negative</span>
+        <span class="dot">•</span>
+        <span class="text-gray"><strong>{{ stats.neutral_pct }}%</strong> neutral</span>
+    </div>
+    {% endif %}
+
+    <form id="analyze-form">
+        <textarea
+            id="message"
+            name="message"
+            maxlength="1000"
+            placeholder="Enter a message to analyze..."
+            required></textarea>
+
+        <div class="form-footer">
+            <span id="char-count" class="char-count">0 / 1000</span>
+            <button type="button" id="clear-btn" class="link-btn">Clear</button>
+        </div>
+
+        <button type="submit" id="submit-btn">Analyze Mood</button>
+    </form>
+
+    <div id="error-box" class="error-box hidden"></div>
+
+    <div id="results" class="results hidden">
+        <div class="result-card">
+            <span class="result-label">Sentiment</span>
+            <div class="emoji-row">
+                <span id="result-emoji" class="result-emoji"></span>
+                <span id="result-badge" class="badge"></span>
+            </div>
+            <div class="confidence-bar">
+                <div id="confidence-fill" class="confidence-fill"></div>
+            </div>
+            <span id="confidence-text" class="confidence-text"></span>
+        </div>
+    </div>
+
+    <a href="/history" class="history-link">View History &rarr;</a>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+{% endblock %}

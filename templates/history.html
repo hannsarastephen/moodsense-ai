@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}History{% endblock %}
+
+{% block content %}
+<div class="container container-wide">
+
+    <h1>📊 History &amp; Mood Stats</h1>
+
+    <div class="dashboard">
+        <div class="stat-card">
+            <span class="stat-number">{{ stats.total }}</span>
+            <span class="stat-label">Total Analyzed</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number text-green">😊 {{ stats.positive }}</span>
+            <span class="stat-label">Positive</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number text-red">😞 {{ stats.negative }}</span>
+            <span class="stat-label">Negative</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number text-gray">😐 {{ stats.neutral }}</span>
+            <span class="stat-label">Neutral</span>
+        </div>
+    </div>
+
+    <div class="chart-wrap">
+        <canvas id="sentiment-chart" width="160" height="160"></canvas>
+    </div>
+
+    <div class="toolbar">
+        <form method="get" action="/history" class="search-form">
+            <input type="text" name="q" value="{{ search }}" placeholder="Search messages...">
+            <button type="submit">Search</button>
+            {% if search %}<a href="/history" class="link-btn">Clear</a>{% endif %}
+        </form>
+        <a href="/history/export" class="export-btn">⬇ Export CSV</a>
+    </div>
+
+    {% if records %}
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Message</th>
+                    <th>Sentiment</th>
+                    <th>Confidence</th>
+                    <th>Checked At</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="history-body">
+                {% for row in records %}
+                <tr id="row-{{ row.id }}">
+                    <td>{{ row.id }}</td>
+                    <td class="message-cell">{{ row.message }}</td>
+                    <td>
+                        <span class="badge
+                            {% if row.result == 'Positive' %}badge-green
+                            {% elif row.result == 'Negative' %}badge-red
+                            {% else %}badge-gray{% endif %}">
+                            {{ row.result }}
+                        </span>
+                    </td>
+                    <td>{{ row.confidence }}%</td>
+                    <td class="timestamp-cell">{{ row.created_at }}</td>
+                    <td>
+                        <button class="delete-btn" data-id="{{ row.id }}" title="Delete entry">🗑️</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty-state">No messages found.</p>
+    {% endif %}
+
+    <a href="/" class="history-link">&larr; Back to Analyzer</a>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('sentiment-chart');
+    new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: ['Positive', 'Negative', 'Neutral'],
+            datasets: [{
+                data: [{{ stats.positive }}, {{ stats.negative }}, {{ stats.neutral }}],
+                backgroundColor: ['#2f855a', '#e53e3e', '#718096'],
+                borderWidth: 0,
+            }]
+        },
+        options: {
+            plugins: { legend: { position: 'bottom' } },
+        }
+    });
+</script>
+<script src="{{ url_for('static', filename='history.js') }}"></script>
+{% endblock %}

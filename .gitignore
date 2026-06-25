@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+sentiment.db
+.venv/
+venv/
+*.egg-info/
+.DS_Store
